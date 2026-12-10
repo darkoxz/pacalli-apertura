@@ -190,13 +190,6 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
 .cierre img{width:min(230px,62%);height:auto}
 .firma{margin:0;font-family:var(--f-marca);font-style:italic;font-weight:300;font-size:1.15rem;color:var(--neutra);max-width:22ch}
 
-.sonido-btn{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border:0;border-radius:50%;
-  display:grid;place-items:center;cursor:pointer;background:rgb(255 255 255/.92);color:var(--verde-osc);box-shadow:0 8px 20px -8px rgb(58 82 48/.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.sonido-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sonido-btn .off,.sonido-btn.mudo .on{display:none}.sonido-btn.mudo .off{display:block}
-.sonido-btn:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
-.sonido-btn .barras{transform-box:fill-box;transform-origin:0 50%;animation:vibra 1.2s ease-in-out infinite}
-@keyframes vibra{50%{transform:scaleX(.6)}}
 .insignia{position:relative;overflow:hidden}
 .onda-btn{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:rgb(255 255 255/.45);pointer-events:none}
 .mariposas{position:absolute;inset:0;pointer-events:none;z-index:3}
@@ -205,17 +198,13 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
 .mariposa .ala{transform-box:view-box;transform-origin:50% 50%;animation:aletea .13s ease-in-out infinite alternate}
 .mariposa.posada .ala{animation-duration:.9s}
 @keyframes aletea{to{transform:scaleX(.18)}}
-@media (prefers-reduced-motion:reduce){.sonido-btn .barras,.mariposa .ala{animation:none}.patron,.polen,.sello::before,.sello::after,.brillo::after,.pase::after{animation:none}
+@media (prefers-reduced-motion:reduce){.mariposa .ala{animation:none}.patron,.polen,.sello::before,.sello::after,.brillo::after,.pase::after{animation:none}
   .polen{display:none}.solapa,.carta{transition:none}}
 </style>
 </head>
 <body>
 <div class="progreso" id="progreso" aria-hidden="true"></div>
 <div class="telon" id="telon" aria-hidden="true"></div>
-<button class="sonido-btn" id="sonido" type="button" aria-label="Silenciar sonido" aria-pressed="false" hidden>
-  <svg class="on" viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4Z"/><g class="barras"><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></g></svg>
-  <svg class="off" viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
-</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <path id="pt" d="M0 4 C-8 20 -7 40 0 56 C7 40 8 20 0 4Z"/>
@@ -592,19 +581,25 @@ const Sonido = (() => {
   };
   return S;
 })();
-const btnSonido = $('sonido');
-const pintaSonido = () => { btnSonido.classList.toggle('mudo', Sonido.mudo); btnSonido.setAttribute('aria-label', Sonido.mudo ? 'Activar sonido' : 'Silenciar sonido'); btnSonido.setAttribute('aria-pressed', String(Sonido.mudo)); };
-btnSonido.addEventListener('click', () => { Sonido.iniciar(); Sonido.alternar(); pintaSonido(); if (!Sonido.mudo) Sonido.ambiente(); });
-pintaSonido();
 
 /* Ondas y "pop" en botones */
 $$('.boton, .insignia').forEach(b => b.addEventListener('pointerdown', e => {
-  Sonido.pop(520 + Math.random() * 220);
   if (!mov) return;
   const r = b.getBoundingClientRect(), s = document.createElement('span'); s.className = 'onda-btn';
   s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px'; b.append(s);
   G.fromTo(s, { scale: 0, opacity: .55 }, { scale: 1, opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => s.remove() });
 }));
+
+/* Confirmar: pequeña celebración antes de ir a WhatsApp */
+$('si').addEventListener('click', e => {
+  if (!mov || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  Sonido.iniciar(); Sonido.arpegio(.09);
+  const r = $('si').getBoundingClientRect(), href = $('si').href;
+  rafaga(r.left + r.width / 2, r.top + r.height / 2, 22);
+  G.timeline().to('#si', { scale: .94, duration: .1 }).to('#si', { scale: 1, duration: .5, ease: 'elastic.out(1,.4)' });
+  setTimeout(() => { location.href = href; }, 750);
+});
 
 /* Mariposas que vuelan por el jardín y se posan en las flores */
 const mariposas = () => {
@@ -921,18 +916,17 @@ const florecer = () => {
   G.set('#fecha', { opacity: 0, y: 30, scale: .94 });
   G.set('#cuenta li', { opacity: 0, rotationX: -90, transformOrigin: '50% 0' });
   vivir(true);
-  Sonido.ambiente();
-  tl.to(J.luz, { opacity: 1, duration: 1.6, ease: 'power2.out' })
+  tl.to(J.luz, { opacity: 1, duration: 1.2, ease: 'power2.out' })
     .to(J.sombra, { opacity: 1, duration: 1 }, '<')
-    .to(J.pastos, { grow: 1, duration: 1.2, ease: 'power3.out', stagger: { each: .02, from: 'center' } }, '<.1')
-    .to(J.basales, { grow: 1, duration: 1.5, ease: 'power3.out', stagger: .08 }, '<.2')
-    .to(J.manzanillas, { grow: 1, duration: 1.8, ease: 'power2.out', stagger: .1 }, '<.1')
-    .to(J.equinaceas, { grow: 1, duration: 2.6, ease: 'power2.inOut', stagger: .2 }, '<.1')
+    .to(J.pastos, { grow: 1, duration: .9, ease: 'power3.out', stagger: { each: .012, from: 'center' } }, '<')
+    .to(J.basales, { grow: 1, duration: 1.2, ease: 'back.out(1.3)', stagger: .06 }, '<.1')
+    .to(J.manzanillas, { grow: 1, duration: 1.5, ease: 'power2.out', stagger: .08 }, '<')
+    .to(J.equinaceas, { grow: 1, duration: 2.1, ease: 'power3.out', stagger: .16 }, '<')
     .to(J.manzanillas, { open: 1, duration: 1.3, ease: 'power1.out', stagger: .08 }, '-=1.6')
     .to(J.equinaceas, { open: (i, s) => s.o.bud ? .12 : 1, duration: 2.2, ease: 'power1.inOut', stagger: .22 }, '-=1.2')
-    .add(() => [783.99, 987.77, 1174.66].forEach((f, i) => Sonido.nota(f, i * .25, .05, 2.6)), '<')
+    .add(() => [783.99, 987.77, 1174.66].forEach((f, i) => Sonido.nota(f, i * .3, .04, 2.6)), '<.3')
     .to(J, { motas: 1, duration: 2 }, '-=1.6')
-    .addLabel('t', 1.4)
+    .addLabel('t', .7)
     .to('#hero-logo', { opacity: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out' }, 't')
     .to('#hero .h-in:first-of-type', { opacity: 1, y: 0, duration: .6 }, 't+=.4')
     .to(titulos.get($('cuando')), { yPercent: 0, duration: 1, ease: 'expo.out', stagger: .06 }, 't+=.6')
@@ -948,13 +942,8 @@ const florecer = () => {
 const alScroll = () => {
   G.registerPlugin(ScrollTrigger);
   ScrollTrigger.create({ trigger: '#hero', start: 'top bottom', end: 'bottom top', onToggle: s => vivir(s.isActive) });
-  /* La velocidad del scroll inclina el contenido y sopla sobre el jardín */
-  const inclina = G.quickSetter('.band:not(.hero) .col', 'skewY', 'deg'), sk = { v: 0 };
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
-    const v = self.getVelocity(), s = G.utils.clamp(-3.5, 3.5, v / -400);
-    Jardin.empuje = G.utils.clamp(-.3, .3, Jardin.empuje + v * .00003);
-    if (Math.abs(s) > Math.abs(sk.v)) { sk.v = s; G.to(sk, { v: 0, duration: .9, ease: 'power3', overwrite: true, onUpdate: () => inclina(sk.v) }); }
-  } });
+  /* La velocidad del scroll sopla sobre el jardín */
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => { Jardin.empuje = G.utils.clamp(-.3, .3, Jardin.empuje + self.getVelocity() * .00003); } });
   const NS = 'http://www.w3.org/2000/svg';
   $$('.band.verde').forEach(sec => [0, 1].forEach(j => {
     const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '-4 -40 208 80'); sv.setAttribute('class', 'deco d' + (j + 1)); sv.setAttribute('aria-hidden', 'true');
@@ -965,7 +954,6 @@ const alScroll = () => {
     G.fromTo(sv, { yPercent: j ? 60 : -40, rotation: j ? 140 : -30 }, { yPercent: j ? -60 : 40, rotation: j ? 175 : 5, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 1 } });
   }));
   G.to('#progreso', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
-  G.to('#jardin', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
 
   $$('.sec').forEach(sec => {
     const tit = sec.querySelector('.titulo');
@@ -977,21 +965,20 @@ const alScroll = () => {
 
   ScrollTrigger.batch('.cats li', { start: 'top 88%', once: true,
     onEnter: b => {
-      b.forEach((li, i) => Sonido.nota(PENTA[i % 6], .15 + i * .1, .03, 1.4));
       G.from(b, { opacity: 0, y: 50, scale: .85, rotation: () => Math.random() * 8 - 4, duration: .9, ease: 'back.out(1.7)', stagger: .1 });
+      b.forEach(li => li.querySelectorAll('.ico svg > *').forEach(el => { el.setAttribute('pathLength', '1'); G.fromTo(el, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, delay: .45, ease: 'power2.inOut' }); }));
       G.from(b.map(li => li.querySelector('.ico')), { scale: 0, rotation: -140, duration: 1, ease: 'back.out(2.5)', stagger: .1, delay: .2 });
     } });
   G.from('.valores li', { opacity: 0, y: 14, scale: .8, duration: .6, stagger: .15, ease: 'back.out(2)', scrollTrigger: { trigger: '.valores', start: 'top 92%', once: true } });
 
   const tm = G.timeline({ scrollTrigger: { trigger: '#mapa-fig', start: 'top 80%', once: true } });
   G.set('.dib', { strokeDashoffset: 1 });
-  tm.from('#mapa-fig', { clipPath: 'inset(0 0 100% 0 round 24px)', duration: 1, ease: 'power3.inOut' })
+  tm.fromTo('#mapa-fig', { clipPath: 'inset(0% 0% 100% 0% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1, ease: 'power3.inOut' })
     .from('.cuadra', { scaleY: 0, transformOrigin: '50% 100%', duration: .7, ease: 'back.out(1.6)', stagger: .15 }, '-=.4')
     .to('.dib', { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut' }, '-=.4')
     .from('.rotulo', { opacity: 0, y: 8, duration: .5, stagger: .1 }, '-=.7')
     .from('.arbol', { scale: 0, transformOrigin: '50% 50%', duration: .6, ease: 'back.out(3)', stagger: .1 }, '<')
     .from('.pin', { y: -150, duration: 1.1, ease: 'bounce.out' }, '-=.3')
-    .add(() => { Sonido.pop(260, .14); setTimeout(() => Sonido.pop(300, .06), 260); }, '<.42')
     .from('.sombra-pin', { scale: 0, transformOrigin: '50% 50%', duration: 1.1, ease: 'bounce.out' }, '<')
     .add(() => G.fromTo('.onda-pin', { scale: 1, opacity: .8, transformOrigin: '50% 50%' }, { scale: 3.2, opacity: 0, duration: 2, ease: 'power2.out', stagger: 1, repeat: -1 }));
   G.to('.calle', { strokeDashoffset: -32, duration: 2.5, ease: 'none', repeat: -1 });
@@ -1000,7 +987,7 @@ const alScroll = () => {
   G.from('#tarjeta', { opacity: 0, y: 60, scale: .92, rotation: -2, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '#tarjeta', start: 'top 85%', once: true } });
   G.from('#tarjeta > *', { opacity: 0, y: 20, duration: .6, stagger: .08, delay: .25, scrollTrigger: { trigger: '#tarjeta', start: 'top 85%', once: true } });
 
-  G.from('#pase', { onStart: () => Sonido.whoosh(.9, .14), rotationY: -70, rotationX: 20, y: 80, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '#escena', start: 'top 85%', once: true } });
+  G.from('#pase', { rotationY: -70, rotationX: 20, y: 80, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '#escena', start: 'top 85%', once: true } });
   G.from(['.wallet .insignia', '.cal .boton'], { opacity: 0, y: 24, scale: .9, duration: .7, ease: 'back.out(1.8)', stagger: .1, scrollTrigger: { trigger: '.wallet', start: 'top 92%', once: true } });
   const pase = $('pase');
   const px = G.quickTo(pase, 'rotationY', { duration: .6, ease: 'power3' });
@@ -1009,7 +996,7 @@ const alScroll = () => {
   $('escena').addEventListener('pointerleave', () => { px(0); py(0); });
   G.to(pase, { y: -8, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
 
-  G.from('#cierre > :not(.polen)', { onStart: () => Sonido.arpegio(.05), opacity: 0, y: 30, scale: .95, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: { trigger: '#cierre', start: 'top 80%', once: true } });
+  G.from('#cierre > :not(.polen)', { opacity: 0, y: 30, scale: .95, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: { trigger: '#cierre', start: 'top 80%', once: true } });
   ScrollTrigger.create({ trigger: '#cierre', start: 'top 70%', onEnter: () => llover(true), onLeaveBack: () => llover(false) });
   if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => ScrollTrigger.refresh());
@@ -1018,7 +1005,7 @@ const alScroll = () => {
 /* Abrir el sobre */
 const abrirSimple = () => {
   document.body.classList.add('abierta');
-  Sonido.crack(); setTimeout(() => Sonido.ambiente(), 1500);
+  Sonido.crack();
   setTimeout(() => { $('contenido').hidden = false; $('contenido').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); }, quieto ? 0 : 1500);
 };
 const partirSello = () => {
@@ -1039,23 +1026,23 @@ const expandir = () => {
   G.timeline()
     .to('#carta > *', { opacity: 0, y: -10, duration: .35, stagger: .05, ease: 'power2.in' })
     .set('#telon', { display: 'block', opacity: 1, clipPath: `inset(${c.top.toFixed(1)}px ${(W - c.right).toFixed(1)}px ${(H - c.bottom).toFixed(1)}px ${c.left.toFixed(1)}px round 12px)` })
-    .to('#telon', { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1, ease: 'expo.inOut', onStart: () => Sonido.whoosh(1.1, .22) })
+    .to('#telon', { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: .9, ease: 'expo.inOut', onStart: () => Sonido.whoosh(1, .12) })
     .add(() => {
       $('sobre').hidden = true;
       $('contenido').hidden = false;
       scrollTo(0, 0);
       const fl = florecer();
       alScroll();
-      G.to('#telon', { opacity: 0, duration: .8, ease: 'power1.out', onComplete: () => G.set('#telon', { display: 'none' }) });
+      G.to('#telon', { opacity: 0, duration: .5, ease: 'power1.out', onComplete: () => G.set('#telon', { display: 'none' }) });
       fl.play(0);
-      setTimeout(() => rafaga(innerWidth / 2, innerHeight * .32, 14), 3600);
+      setTimeout(() => rafaga(innerWidth / 2, innerHeight * .3, 14), 2900);
     });
 };
 const abrir = () => {
   if (document.body.classList.contains('abriendo')) return;
   document.body.classList.add('abriendo');
   $('abrir').setAttribute('aria-expanded', 'true');
-  Sonido.iniciar(); btnSonido.hidden = false;
+  Sonido.iniciar();
   if (!mov) { abrirSimple(); return; }
   llover(false);
   if (flotar) flotar.kill();
@@ -1073,7 +1060,7 @@ const abrir = () => {
     .to(['.env-fondo', '.env-frente', '#solapa'], { y: '+=260', opacity: 0, rotation: i => [-6, 4, 9][i], duration: .9, ease: 'power3.in', onStart: () => Sonido.whoosh(.8, .16) })
     .to('#carta', { yPercent: 0, scale: 1.16, boxShadow: '0 30px 60px -20px rgba(0,0,0,.5)', duration: 1.1, ease: 'expo.out' }, '-=.6')
     .to('.carta-fecha', { opacity: 1, y: 0, duration: .6, ease: 'power2.out', onStart: () => Sonido.arpegio(.07) }, '-=.5')
-    .to({}, { duration: 1 })
+    .to('#carta', { rotationY: 7, rotationX: -3, duration: .4, ease: 'sine.inOut', yoyo: true, repeat: 1 })
     .add(expandir);
 };
 $('abrir').addEventListener('click', abrir);
