@@ -8,7 +8,7 @@
 <meta name="description" content="Te invitamos a la apertura de Pacalli, La Casa de las Hierbas, en San Luis Potosí. Sábado 12 de diciembre, desde las 9:00 a.m.">
 <meta name="theme-color" content="#49653b">
 <meta property="og:title" content="Apertura Pacalli · San Luis Potosí">
-<meta property="og:description" content="Sábado 12 de diciembre, desde las 9:00 a.m. Soriana Tangamanga. Abre tu invitación.">
+<meta property="og:description" content="Sábado 12 de diciembre, desde las 9:00 a.m. Soriana Híper Plaza Tangamanga, local 5. Abre tu invitación.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://darkoxz.github.io/pacalli-apertura/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -309,19 +309,20 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
   <section class="band sec" id="sec-mapa" aria-labelledby="donde">
     <div class="col">
       <p class="eyebrow up">Dónde</p>
-      <h2 class="titulo" id="donde">Te esperamos en <em>Soriana Tangamanga</em></h2>
+      <h2 class="titulo" id="donde">Te esperamos en <em>Soriana Híper</em></h2>
       <div class="mapa" id="mapa-fig">
-        <svg viewBox="0 0 340 210" role="img" aria-label="Mapa ilustrativo: la tienda está en Soriana, detrás de Plaza Tangamanga">
+        <svg viewBox="0 0 340 210" role="img" aria-label="Mapa ilustrativo: la tienda está en el local 5, dentro de Soriana Híper, Plaza Tangamanga, Av. Manuel J. Clouthier">
           <rect width="340" height="210" fill="#F2E8E2"/>
           <g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"><path d="M-10 182 H350"/><path d="M28 -10 V182"/><path d="M318 -10 V182"/></g>
           <path class="calle" d="M-10 182 H350" stroke="#DED0B5" stroke-width="1.5" stroke-dasharray="8 8"/>
           <g fill="#c9dbb4"><circle class="arbol" cx="70" cy="200" r="9"/><circle class="arbol" cx="170" cy="202" r="8"/><circle class="arbol" cx="270" cy="200" r="9"/></g>
           <rect class="cuadra" x="48" y="116" width="252" height="50" rx="10" fill="#DED0B5"/>
           <text class="rotulo" x="174" y="146" text-anchor="middle" font-family="Metropolis,system-ui,sans-serif" font-size="12" font-weight="600" fill="#5b6157">Plaza Tangamanga</text>
+          <text class="rotulo" x="174" y="178" text-anchor="middle" font-family="Metropolis,system-ui,sans-serif" font-size="9" fill="#5b6157">Av. Manuel J. Clouthier</text>
           <rect class="cuadra" x="48" y="18" width="252" height="80" rx="12" fill="#fff"/>
           <rect class="dib" pathLength="1" x="48" y="18" width="252" height="80" rx="12" fill="none" stroke="#49653b" stroke-width="2"/>
-          <text class="rotulo" x="196" y="66" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="18" fill="#49653b">Soriana</text>
-          <text class="rotulo" x="196" y="84" text-anchor="middle" font-family="Metropolis,system-ui,sans-serif" font-size="10" fill="#5b6157">Aquí abrimos Pacalli</text>
+          <text class="rotulo" x="196" y="66" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="18" fill="#49653b">Soriana Híper</text>
+          <text class="rotulo" x="196" y="84" text-anchor="middle" font-family="Metropolis,system-ui,sans-serif" font-size="10" fill="#5b6157">Local 5 · Aquí abrimos</text>
           <g transform="translate(102 52)">
             <ellipse class="sombra-pin" cx="0" cy="24" rx="9" ry="3" fill="#000" opacity=".14"/>
             <circle class="onda-pin" cx="0" cy="24" r="9" fill="none" stroke="#dc72aa" stroke-width="1.5" opacity="0"/>
@@ -364,7 +365,7 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
           <dl>
             <div><dt>Fecha</dt><dd id="p-fecha"></dd></div>
             <div><dt>Hora</dt><dd id="p-hora"></dd></div>
-            <div><dt>Lugar</dt><dd>Soriana Tangamanga</dd></div>
+            <div><dt>Lugar</dt><dd>Soriana Híper · Local 5</dd></div>
           </dl>
           <div class="pase-pie"><svg viewBox="0 -14 170 46" aria-hidden="true"><use href="#flor" transform="translate(30 0) scale(.34)"/><use href="#flor" transform="translate(85 0) scale(.34)"/><use href="#flor" transform="translate(140 0) scale(.34)"/></svg></div>
         </div>
@@ -396,9 +397,10 @@ const EVENTO = {
   fecha: '2026-12-12',          // AAAA-MM-DD
   inicio: '09:00',              // 24 h, hora de San Luis Potosí
   fin: '14:00',                 // solo para el calendario (la invitación dice "desde las 9")
-  lugar: 'Soriana Tangamanga, detrás de Plaza Tangamanga',
+  lugar: 'Soriana Híper, local 5 (dentro de Soriana)',
+  calle: 'Av. Manuel J. Clouthier, Plaza Tangamanga',
   ciudad: 'San Luis Potosí, S.L.P.',
-  mapa: 'https://www.google.com/maps/search/?api=1&query=Soriana+Tangamanga+San+Luis+Potos%C3%AD',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=Soriana+Hiper+Tangamanga+Av.+Manuel+J.+Clouthier+San+Luis+Potos%C3%AD',
   whatsapp: '524442935780',
   paseApple: '',                // URL del .pkpass firmado (opcional)
   paseGoogle: ''                // URL "Guardar en Google Wallet" (opcional)
@@ -421,7 +423,7 @@ $('f-hora').textContent = `desde las ${hora}`;
 $('p-fecha').textContent = `${dia.slice(0, 3)} ${d} ${MESES[m - 1].slice(0, 3)}`;
 $('p-hora').textContent = hora;
 $('carta-fecha').textContent = `${dia} ${d} de ${MESES[m - 1]} · ${hora}`;
-$('d-lugar').textContent = `${EVENTO.lugar}, ${EVENTO.ciudad}`;
+$('d-lugar').textContent = `${EVENTO.lugar}, ${EVENTO.calle}, ${EVENTO.ciudad}`;
 $('mapa').href = EVENTO.mapa;
 const n10 = EVENTO.whatsapp.slice(-10);
 $('tel').textContent = `${n10.slice(0, 3)} ${n10.slice(3, 6)} ${n10.slice(6)}`;
@@ -460,7 +462,7 @@ tic(); const reloj = setInterval(tic, 1000);
 /* Calendarios y Wallet */
 const titulo = 'Apertura Pacalli San Luis Potosí';
 const detalle = 'Te esperamos en la apertura de Pacalli, La Casa de las Hierbas. Herbolaria contemporánea respaldada por ciencia.';
-const donde = `${EVENTO.lugar}, ${EVENTO.ciudad}`;
+const donde = `${EVENTO.lugar}, ${EVENTO.calle}, ${EVENTO.ciudad}`;
 const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
   + '&text=' + encodeURIComponent(titulo) + '&dates=' + utc(EVENTO.inicio) + '/' + utc(EVENTO.fin)
   + '&ctz=America/Mexico_City&location=' + encodeURIComponent(donde) + '&details=' + encodeURIComponent(detalle);
@@ -493,7 +495,7 @@ $('nombre').addEventListener('input', rsvp);
 $('nombre').addEventListener('change', () => { try { localStorage.setItem('pacalli-nombre', $('nombre').value.trim()); } catch (e) {} });
 rsvp();
 const enlace = location.href.split('#')[0];
-$('compartir').href = wa(`Te comparto la invitación a la apertura de Pacalli, La Casa de las Hierbas: ${fechaTxt}, desde las ${hora}, en ${EVENTO.lugar}. Ábrela aquí: ${enlace}`);
+$('compartir').href = wa(`Te comparto la invitación a la apertura de Pacalli, La Casa de las Hierbas: ${fechaTxt}, desde las ${hora}, en ${EVENTO.lugar}, ${EVENTO.calle}. Ábrela aquí: ${enlace}`);
 
 /* ---------------- Sonido (sintetizado, sin archivos) ---------------- */
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
