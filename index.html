@@ -117,7 +117,7 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
 .fecha b{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rosa-osc)}
 .fecha span{font-family:var(--f-marca);font-size:1.25rem;line-height:1.2;color:var(--tinta)}
 .cuenta{display:flex;justify-content:center;gap:.6rem;margin:.25rem 0 0;padding:0;list-style:none;perspective:500px}
-.cuenta li{display:grid;min-width:4.4rem;padding:.6rem .4rem;border-radius:16px;background:var(--verde-osc);color:#fff;box-shadow:0 10px 20px -12px rgb(58 82 48/.7)}
+.cuenta li{display:grid;min-width:3.9rem;padding:.6rem .4rem;border-radius:16px;background:var(--verde-osc);color:#fff;box-shadow:0 10px 20px -12px rgb(58 82 48/.7)}
 .cuenta strong{display:block;font-family:var(--f-marca);font-weight:400;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .cuenta small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--arena)}
 .cuenta-msg{margin:0;font-family:var(--f-marca);font-style:italic;font-size:1.2rem;color:var(--verde-osc)}
@@ -190,13 +190,32 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
 .cierre img{width:min(230px,62%);height:auto}
 .firma{margin:0;font-family:var(--f-marca);font-style:italic;font-weight:300;font-size:1.15rem;color:var(--neutra);max-width:22ch}
 
-@media (prefers-reduced-motion:reduce){.patron,.polen,.sello::before,.sello::after,.brillo::after,.pase::after{animation:none}
+.sonido-btn{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border:0;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;background:rgb(255 255 255/.92);color:var(--verde-osc);box-shadow:0 8px 20px -8px rgb(58 82 48/.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sonido-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sonido-btn .off,.sonido-btn.mudo .on{display:none}.sonido-btn.mudo .off{display:block}
+.sonido-btn:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
+.sonido-btn .barras{transform-box:fill-box;transform-origin:0 50%;animation:vibra 1.2s ease-in-out infinite}
+@keyframes vibra{50%{transform:scaleX(.6)}}
+.insignia{position:relative;overflow:hidden}
+.onda-btn{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:rgb(255 255 255/.45);pointer-events:none}
+.mariposas{position:absolute;inset:0;pointer-events:none;z-index:3}
+.mariposa{position:absolute;left:0;top:0;width:34px;filter:drop-shadow(0 6px 4px rgb(58 82 48/.25))}
+.mariposa svg{display:block;width:100%;height:auto}
+.mariposa .ala{transform-box:view-box;transform-origin:50% 50%;animation:aletea .13s ease-in-out infinite alternate}
+.mariposa.posada .ala{animation-duration:.9s}
+@keyframes aletea{to{transform:scaleX(.18)}}
+@media (prefers-reduced-motion:reduce){.sonido-btn .barras,.mariposa .ala{animation:none}.patron,.polen,.sello::before,.sello::after,.brillo::after,.pase::after{animation:none}
   .polen{display:none}.solapa,.carta{transition:none}}
 </style>
 </head>
 <body>
 <div class="progreso" id="progreso" aria-hidden="true"></div>
 <div class="telon" id="telon" aria-hidden="true"></div>
+<button class="sonido-btn" id="sonido" type="button" aria-label="Silenciar sonido" aria-pressed="false" hidden>
+  <svg class="on" viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4Z"/><g class="barras"><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></g></svg>
+  <svg class="off" viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <path id="pt" d="M0 4 C-8 20 -7 40 0 56 C7 40 8 20 0 4Z"/>
@@ -240,6 +259,7 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
 
 <main class="contenido" id="contenido" hidden>
   <section class="band hero" id="hero" aria-labelledby="cuando">
+    <div class="mariposas" id="mariposas" aria-hidden="true"></div>
     <div class="col">
       <svg class="jardin" id="jardin" viewBox="0 0 400 430" aria-hidden="true">
         <defs>
@@ -269,6 +289,7 @@ body:not(.js-gsap) .carta{transition:transform 1.1s var(--curva) .55s}
         <li><strong id="c-d">0</strong><small>días</small></li>
         <li><strong id="c-h">0</strong><small>horas</small></li>
         <li><strong id="c-m">0</strong><small>min</small></li>
+        <li><strong id="c-s">0</strong><small>seg</small></li>
       </ul>
       <p class="cuenta-msg" id="cuenta-msg" hidden></p>
     </div>
@@ -438,8 +459,9 @@ const tic = () => {
   pone('c-d', Math.floor(falta / 864e5));
   pone('c-h', Math.floor(falta / 36e5) % 24);
   pone('c-m', Math.floor(falta / 6e4) % 60);
+  pone('c-s', Math.floor(falta / 1e3) % 60);
 };
-tic(); const reloj = setInterval(tic, 15000);
+tic(); const reloj = setInterval(tic, 1000);
 
 /* Calendarios y Wallet */
 const titulo = 'Apertura Pacalli San Luis Potosí';
@@ -478,6 +500,137 @@ $('nombre').addEventListener('change', () => { try { localStorage.setItem('pacal
 rsvp();
 const enlace = location.href.split('#')[0];
 $('compartir').href = wa(`Te comparto la invitación a la apertura de Pacalli, La Casa de las Hierbas: ${fechaTxt}, desde las ${hora}, en ${EVENTO.lugar}. Ábrela aquí: ${enlace}`);
+
+/* ---------------- Sonido (sintetizado, sin archivos) ---------------- */
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+const Sonido = (() => {
+  let ctx = null, master = null, amb = false, mudo = false;
+  try { mudo = localStorage.getItem('pacalli-mudo') === '1'; } catch (e) {}
+  const ok = () => ctx && ctx.state !== 'closed';
+  const ruido = dur => {
+    const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(); s.buffer = b; return s;
+  };
+  const curva = (g, t, a, pico, cae) => {
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + cae);
+  };
+  const S = {
+    get mudo() { return mudo; },
+    iniciar() {
+      if (ctx) { ctx.resume(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = mudo ? 0 : .9;
+      const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+      document.addEventListener('visibilitychange', () => { if (ok()) document.hidden ? ctx.suspend() : ctx.resume(); });
+    },
+    nota(f, t0 = 0, vol = .1, dur = 1.8) {
+      if (!ok()) return;
+      const t = ctx.currentTime + t0, g = ctx.createGain(), o = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 3.01; g2.gain.value = .18;
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master); curva(g, t, .006, vol, dur);
+      o.start(t); o2.start(t); o.stop(t + dur + .1); o2.stop(t + dur + .1);
+    },
+    crack() {
+      if (!ok()) return; const t = ctx.currentTime;
+      const n = ruido(.18), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+      hp.type = 'highpass'; hp.frequency.value = 1600; n.connect(hp); hp.connect(g); g.connect(master); curva(g, t, .003, .55, .14); n.start(t);
+      const o = ctx.createOscillator(), go = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + .2);
+      o.connect(go); go.connect(master); curva(go, t, .004, .5, .22); o.start(t); o.stop(t + .3);
+    },
+    papel(dur = .7, vol = .16) {
+      if (!ok()) return; const t = ctx.currentTime;
+      const n = ruido(dur + .1), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      bp.type = 'bandpass'; bp.Q.value = .7; bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(3800, t + dur);
+      n.connect(bp); bp.connect(g); g.connect(master);
+      g.gain.setValueAtTime(.0001, t);
+      for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(vol * (.35 + Math.random() * .65), t + dur * (k + 1) / 10);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur + .08); n.start(t);
+    },
+    whoosh(dur = 1, vol = .22) {
+      if (!ok()) return; const t = ctx.currentTime;
+      const n = ruido(dur + .1), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      lp.type = 'lowpass'; lp.Q.value = 2; lp.frequency.setValueAtTime(180, t); lp.frequency.exponentialRampToValueAtTime(2600, t + dur * .5); lp.frequency.exponentialRampToValueAtTime(220, t + dur);
+      n.connect(lp); lp.connect(g); g.connect(master);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .5); g.gain.exponentialRampToValueAtTime(.0001, t + dur); n.start(t);
+    },
+    pop(f = 600, vol = .14) {
+      if (!ok()) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .5, t + .12);
+      o.connect(g); g.connect(master); curva(g, t, .004, vol, .14); o.start(t); o.stop(t + .2);
+    },
+    arpegio(vol = .08) { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => S.nota(f, i * .09, vol, 2.4)); },
+    pajaro() {
+      if (!ok()) return; const n = 2 + Math.floor(Math.random() * 3), base = 2600 + Math.random() * 900;
+      for (let k = 0; k < n; k++) {
+        const t = ctx.currentTime + k * .13, o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(base * 1.5, t + .05); o.frequency.exponentialRampToValueAtTime(base * .9, t + .09);
+        o.connect(g); g.connect(master); curva(g, t, .01, .035, .08); o.start(t); o.stop(t + .12);
+      }
+    },
+    ambiente() {
+      if (!ok() || amb) return; amb = true;
+      const bus = ctx.createGain(), lp = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 700; lfo.frequency.value = .07; lfoG.gain.value = 260;
+      lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
+      bus.gain.setValueAtTime(.0001, ctx.currentTime); bus.gain.exponentialRampToValueAtTime(.05, ctx.currentTime + 5);
+      lp.connect(bus); bus.connect(master);
+      [130.81, 196, 261.63, 329.63].forEach((f, i) => [-4, 4].forEach(dt => {
+        const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = dt + i; o.connect(lp); o.start();
+      }));
+      const caja = () => { if (!document.hidden) S.nota(PENTA[Math.floor(Math.random() * PENTA.length)] * (Math.random() < .3 ? .5 : 1), 0, .035, 2.6); setTimeout(caja, 1400 + Math.random() * 1800); };
+      const aves = () => { if (!document.hidden) S.pajaro(); setTimeout(aves, 7000 + Math.random() * 8000); };
+      setTimeout(caja, 1500); setTimeout(aves, 4000);
+    },
+    alternar() {
+      mudo = !mudo;
+      try { localStorage.setItem('pacalli-mudo', mudo ? '1' : '0'); } catch (e) {}
+      if (ok()) { ctx.resume(); master.gain.setTargetAtTime(mudo ? 0 : .9, ctx.currentTime, .12); }
+      return mudo;
+    }
+  };
+  return S;
+})();
+const btnSonido = $('sonido');
+const pintaSonido = () => { btnSonido.classList.toggle('mudo', Sonido.mudo); btnSonido.setAttribute('aria-label', Sonido.mudo ? 'Activar sonido' : 'Silenciar sonido'); btnSonido.setAttribute('aria-pressed', String(Sonido.mudo)); };
+btnSonido.addEventListener('click', () => { Sonido.iniciar(); Sonido.alternar(); pintaSonido(); if (!Sonido.mudo) Sonido.ambiente(); });
+pintaSonido();
+
+/* Ondas y "pop" en botones */
+$$('.boton, .insignia').forEach(b => b.addEventListener('pointerdown', e => {
+  Sonido.pop(520 + Math.random() * 220);
+  if (!mov) return;
+  const r = b.getBoundingClientRect(), s = document.createElement('span'); s.className = 'onda-btn';
+  s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px'; b.append(s);
+  G.fromTo(s, { scale: 0, opacity: .55 }, { scale: 1, opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => s.remove() });
+}));
+
+/* Mariposas que vuelan por el jardín y se posan en las flores */
+const mariposas = () => {
+  if (!mov) return;
+  const cont = $('mariposas'), hero = $('hero');
+  [['#f0a03a', '#d8731f'], ['#f6d3e5', '#dc72aa']].forEach(([a, b], i) => {
+    const m = document.createElement('div'); m.className = 'mariposa';
+    const ala = `<path d="M0 0C-5-12-18-17-19-8C-20-2-10 1 0 0Z" fill="${a}" stroke="#4a2a14" stroke-width=".8"/><path d="M0 1C-8 4-14 12-9 14C-5 15-2 8 0 1Z" fill="${b}" stroke="#4a2a14" stroke-width=".8"/><circle cx="-13" cy="-8" r="1.6" fill="#fff" opacity=".8"/>`;
+    m.innerHTML = `<svg viewBox="-20 -16 40 32"><g class="ala">${ala}</g><g class="ala der"><g transform="scale(-1 1)">${ala}</g></g><ellipse rx="1.3" ry="7" fill="#3a2a1e"/></svg>`;
+    cont.append(m);
+    const W = () => hero.clientWidth;
+    G.set(m, { x: i ? W() + 40 : -40, y: 120 + i * 80 });
+    const vuela = () => {
+      const hr = hero.getBoundingClientRect(), cabs = Jardin.cabezas();
+      let x, y, posar = Math.random() < .45 && cabs.length;
+      if (posar) { const c = cabs[Math.floor(Math.random() * cabs.length)].getBoundingClientRect(); x = c.left - hr.left + c.width / 2 - 17; y = c.top - hr.top - 12; }
+      else { x = 20 + Math.random() * (W() - 70); y = 30 + Math.random() * 380; }
+      const dx = x - G.getProperty(m, 'x');
+      m.classList.remove('posada');
+      G.to(m, { x, y, rotation: G.utils.clamp(-28, 28, dx * .12), duration: 2.2 + Math.random() * 2, ease: 'sine.inOut',
+        onComplete: () => { if (posar) m.classList.add('posada'); G.to(m, { rotation: 0, duration: .4 }); G.delayedCall(posar ? 2 + Math.random() * 2 : .2, vuela); } });
+      G.to(m, { yPercent: -40, duration: .35, yoyo: true, repeat: 5, ease: 'sine.inOut' });
+    };
+    G.delayedCall(i * 1.2, vuela);
+  });
+};
 
 /* ---------------- Animación ---------------- */
 const partir = el => {
@@ -715,6 +868,7 @@ const Jardin = (() => {
     const e3 = eq([222, 414], [300, 176], -18, 54, 14, [{ s: .38, side: -1, L: 50, W: 15, a: 52 }]);
     const e1 = eq([205, 414], [196, 104], -14, 62, -4, [{ s: .26, side: -1, L: 64, W: 19, a: 56 }, { s: .5, side: 1, L: 56, W: 16, a: 50 }]);
     J.equinaceas = [e1, e2, e3, b1, b2];
+    J.cabezas = () => [e1, e2, e3].map(st => st.cab);
     [[-170, 88, 25], [-150, 76, 22], [-122, 60, 20], [-60, 62, 20], [-30, 80, 23], [-10, 92, 26]].forEach(([a, L, W]) => {
       const gg = mk('g', {}, frente); pintaHoja(gg, hoja(L, W, .2 * Math.cos(a * Math.PI / 180)));
       J.basales.push({ gg, x: 200 + sr(-16, 16), a, grow: 0, k: sr(.6, 1.2), ph: sr(0, 6) });
@@ -767,6 +921,7 @@ const florecer = () => {
   G.set('#fecha', { opacity: 0, y: 30, scale: .94 });
   G.set('#cuenta li', { opacity: 0, rotationX: -90, transformOrigin: '50% 0' });
   vivir(true);
+  Sonido.ambiente();
   tl.to(J.luz, { opacity: 1, duration: 1.6, ease: 'power2.out' })
     .to(J.sombra, { opacity: 1, duration: 1 }, '<')
     .to(J.pastos, { grow: 1, duration: 1.2, ease: 'power3.out', stagger: { each: .02, from: 'center' } }, '<.1')
@@ -775,6 +930,7 @@ const florecer = () => {
     .to(J.equinaceas, { grow: 1, duration: 2.6, ease: 'power2.inOut', stagger: .2 }, '<.1')
     .to(J.manzanillas, { open: 1, duration: 1.3, ease: 'power1.out', stagger: .08 }, '-=1.6')
     .to(J.equinaceas, { open: (i, s) => s.o.bud ? .12 : 1, duration: 2.2, ease: 'power1.inOut', stagger: .22 }, '-=1.2')
+    .add(() => [783.99, 987.77, 1174.66].forEach((f, i) => Sonido.nota(f, i * .25, .05, 2.6)), '<')
     .to(J, { motas: 1, duration: 2 }, '-=1.6')
     .addLabel('t', 1.4)
     .to('#hero-logo', { opacity: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out' }, 't')
@@ -783,7 +939,8 @@ const florecer = () => {
     .to('#hero .texto', { opacity: 1, y: 0, duration: .7 }, 't+=1')
     .to('#fecha', { opacity: 1, y: 0, scale: 1, duration: .9, ease: 'back.out(1.6)' }, 't+=1.3')
     .add(() => { const o = { v: 1 }; G.to(o, { v: d, duration: 1.2, ease: 'power3.out', onUpdate: () => { $('f-dia').textContent = Math.round(o.v); } }); }, 't+=1.3')
-    .to('#cuenta li', { opacity: 1, rotationX: 0, duration: .8, ease: 'back.out(2)', stagger: .12 }, 't+=1.8');
+    .to('#cuenta li', { opacity: 1, rotationX: 0, duration: .8, ease: 'back.out(2)', stagger: .12 }, 't+=1.8')
+    .add(() => { G.to('#hero-logo', { y: -6, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1 }); mariposas(); });
   return tl;
 };
 
@@ -791,6 +948,13 @@ const florecer = () => {
 const alScroll = () => {
   G.registerPlugin(ScrollTrigger);
   ScrollTrigger.create({ trigger: '#hero', start: 'top bottom', end: 'bottom top', onToggle: s => vivir(s.isActive) });
+  /* La velocidad del scroll inclina el contenido y sopla sobre el jardín */
+  const inclina = G.quickSetter('.band:not(.hero) .col', 'skewY', 'deg'), sk = { v: 0 };
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
+    const v = self.getVelocity(), s = G.utils.clamp(-3.5, 3.5, v / -400);
+    Jardin.empuje = G.utils.clamp(-.3, .3, Jardin.empuje + v * .00003);
+    if (Math.abs(s) > Math.abs(sk.v)) { sk.v = s; G.to(sk, { v: 0, duration: .9, ease: 'power3', overwrite: true, onUpdate: () => inclina(sk.v) }); }
+  } });
   const NS = 'http://www.w3.org/2000/svg';
   $$('.band.verde').forEach(sec => [0, 1].forEach(j => {
     const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '-4 -40 208 80'); sv.setAttribute('class', 'deco d' + (j + 1)); sv.setAttribute('aria-hidden', 'true');
@@ -813,6 +977,7 @@ const alScroll = () => {
 
   ScrollTrigger.batch('.cats li', { start: 'top 88%', once: true,
     onEnter: b => {
+      b.forEach((li, i) => Sonido.nota(PENTA[i % 6], .15 + i * .1, .03, 1.4));
       G.from(b, { opacity: 0, y: 50, scale: .85, rotation: () => Math.random() * 8 - 4, duration: .9, ease: 'back.out(1.7)', stagger: .1 });
       G.from(b.map(li => li.querySelector('.ico')), { scale: 0, rotation: -140, duration: 1, ease: 'back.out(2.5)', stagger: .1, delay: .2 });
     } });
@@ -826,6 +991,7 @@ const alScroll = () => {
     .from('.rotulo', { opacity: 0, y: 8, duration: .5, stagger: .1 }, '-=.7')
     .from('.arbol', { scale: 0, transformOrigin: '50% 50%', duration: .6, ease: 'back.out(3)', stagger: .1 }, '<')
     .from('.pin', { y: -150, duration: 1.1, ease: 'bounce.out' }, '-=.3')
+    .add(() => { Sonido.pop(260, .14); setTimeout(() => Sonido.pop(300, .06), 260); }, '<.42')
     .from('.sombra-pin', { scale: 0, transformOrigin: '50% 50%', duration: 1.1, ease: 'bounce.out' }, '<')
     .add(() => G.fromTo('.onda-pin', { scale: 1, opacity: .8, transformOrigin: '50% 50%' }, { scale: 3.2, opacity: 0, duration: 2, ease: 'power2.out', stagger: 1, repeat: -1 }));
   G.to('.calle', { strokeDashoffset: -32, duration: 2.5, ease: 'none', repeat: -1 });
@@ -834,7 +1000,7 @@ const alScroll = () => {
   G.from('#tarjeta', { opacity: 0, y: 60, scale: .92, rotation: -2, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '#tarjeta', start: 'top 85%', once: true } });
   G.from('#tarjeta > *', { opacity: 0, y: 20, duration: .6, stagger: .08, delay: .25, scrollTrigger: { trigger: '#tarjeta', start: 'top 85%', once: true } });
 
-  G.from('#pase', { rotationY: -70, rotationX: 20, y: 80, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '#escena', start: 'top 85%', once: true } });
+  G.from('#pase', { onStart: () => Sonido.whoosh(.9, .14), rotationY: -70, rotationX: 20, y: 80, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '#escena', start: 'top 85%', once: true } });
   G.from(['.wallet .insignia', '.cal .boton'], { opacity: 0, y: 24, scale: .9, duration: .7, ease: 'back.out(1.8)', stagger: .1, scrollTrigger: { trigger: '.wallet', start: 'top 92%', once: true } });
   const pase = $('pase');
   const px = G.quickTo(pase, 'rotationY', { duration: .6, ease: 'power3' });
@@ -843,7 +1009,7 @@ const alScroll = () => {
   $('escena').addEventListener('pointerleave', () => { px(0); py(0); });
   G.to(pase, { y: -8, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
 
-  G.from('#cierre > :not(.polen)', { opacity: 0, y: 30, scale: .95, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: { trigger: '#cierre', start: 'top 80%', once: true } });
+  G.from('#cierre > :not(.polen)', { onStart: () => Sonido.arpegio(.05), opacity: 0, y: 30, scale: .95, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: { trigger: '#cierre', start: 'top 80%', once: true } });
   ScrollTrigger.create({ trigger: '#cierre', start: 'top 70%', onEnter: () => llover(true), onLeaveBack: () => llover(false) });
   if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => ScrollTrigger.refresh());
@@ -852,6 +1018,7 @@ const alScroll = () => {
 /* Abrir el sobre */
 const abrirSimple = () => {
   document.body.classList.add('abierta');
+  Sonido.crack(); setTimeout(() => Sonido.ambiente(), 1500);
   setTimeout(() => { $('contenido').hidden = false; $('contenido').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); }, quieto ? 0 : 1500);
 };
 const partirSello = () => {
@@ -872,7 +1039,7 @@ const expandir = () => {
   G.timeline()
     .to('#carta > *', { opacity: 0, y: -10, duration: .35, stagger: .05, ease: 'power2.in' })
     .set('#telon', { display: 'block', opacity: 1, clipPath: `inset(${c.top.toFixed(1)}px ${(W - c.right).toFixed(1)}px ${(H - c.bottom).toFixed(1)}px ${c.left.toFixed(1)}px round 12px)` })
-    .to('#telon', { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1, ease: 'expo.inOut' })
+    .to('#telon', { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1, ease: 'expo.inOut', onStart: () => Sonido.whoosh(1.1, .22) })
     .add(() => {
       $('sobre').hidden = true;
       $('contenido').hidden = false;
@@ -888,6 +1055,7 @@ const abrir = () => {
   if (document.body.classList.contains('abriendo')) return;
   document.body.classList.add('abriendo');
   $('abrir').setAttribute('aria-expanded', 'true');
+  Sonido.iniciar(); btnSonido.hidden = false;
   if (!mov) { abrirSimple(); return; }
   llover(false);
   if (flotar) flotar.kill();
@@ -895,16 +1063,16 @@ const abrir = () => {
   const r = $('abrir').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   G.timeline()
     .to('#abrir', { scale: .86, duration: .14, ease: 'power2.in' })
-    .add(() => { partirSello(); destello(cx, cy); rafaga(cx, cy, 26); })
+    .add(() => { partirSello(); destello(cx, cy); rafaga(cx, cy, 26); Sonido.crack(); Sonido.arpegio(.04); })
     .to('#pista', { opacity: 0, duration: .3 }, '<')
     .to('#env', { rotationX: 0, rotationY: 0, rotation: 0, y: 0, duration: .5, ease: 'power2.out' }, '<')
-    .to('#solapa', { rotationX: 180, duration: .9, ease: 'power2.inOut', onUpdate() { if (G.getProperty('#solapa', 'rotationX') > 90) $('solapa').style.zIndex = 0; } }, '<.1')
-    .to('#carta', { yPercent: -112, duration: 1.1, ease: 'power3.inOut' }, '-=.3')
+    .to('#solapa', { rotationX: 180, duration: .9, ease: 'power2.inOut', onStart: () => Sonido.papel(.8, .14), onUpdate() { if (G.getProperty('#solapa', 'rotationX') > 90) $('solapa').style.zIndex = 0; } }, '<.1')
+    .to('#carta', { yPercent: -112, duration: 1.1, ease: 'power3.inOut', onStart: () => Sonido.papel(1, .1) }, '-=.3')
     .to(['#para', '#s-eyebrow'], { opacity: 0, y: -24, duration: .6, ease: 'power2.in' }, '<')
     .set('#carta', { zIndex: 6 })
-    .to(['.env-fondo', '.env-frente', '#solapa'], { y: '+=260', opacity: 0, rotation: i => [-6, 4, 9][i], duration: .9, ease: 'power3.in' })
+    .to(['.env-fondo', '.env-frente', '#solapa'], { y: '+=260', opacity: 0, rotation: i => [-6, 4, 9][i], duration: .9, ease: 'power3.in', onStart: () => Sonido.whoosh(.8, .16) })
     .to('#carta', { yPercent: 0, scale: 1.16, boxShadow: '0 30px 60px -20px rgba(0,0,0,.5)', duration: 1.1, ease: 'expo.out' }, '-=.6')
-    .to('.carta-fecha', { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }, '-=.5')
+    .to('.carta-fecha', { opacity: 1, y: 0, duration: .6, ease: 'power2.out', onStart: () => Sonido.arpegio(.07) }, '-=.5')
     .to({}, { duration: 1 })
     .add(expandir);
 };
